@@ -199,6 +199,10 @@
     {
       "example": "examples/voxel/example.voxel-group.json",
       "schema": "voxel/voxel-group.schema.json"
+    },
+    {
+      "example": "examples/_definitions/example.service-exchange.json",
+      "schema": "_definitions/service-exchange.schema.json"
     }
   ]
 }
