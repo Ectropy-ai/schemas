@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.ectropy.ai/_definitions/service-exchange.schema.json",
+  "version": "1.0.1",
+  "title": "Exchange",
+  "description": "One of the nine exchanges a record crosses, by its code: governance, coordination and payment; the people, robots and software agents that do the work; and the equipment, material and inspection that report on it. Each value is the code, with its short name as the title. The set is closed: an exchange is added, removed or renamed only in a new major version.",
+  "type": "string",
+  "oneOf": [
+    {
+      "const": "GSx",
+      "title": "Governance"
+    },
+    {
+      "const": "CSx",
+      "title": "Coordination"
+    },
+    {
+      "const": "PSx",
+      "title": "Payment"
+    },
+    {
+      "const": "HSx",
+      "title": "Human"
+    },
+    {
+      "const": "RSx",
+      "title": "Robot"
+    },
+    {
+      "const": "ASx",
+      "title": "Agent"
+    },
+    {
+      "const": "ESx",
+      "title": "Equipment"
+    },
+    {
+      "const": "MSx",
+      "title": "Material"
+    },
+    {
+      "const": "ISx",
+      "title": "Inspection"
+    }
+  ],
+  "examples": [
+    "HSx",
+    "ISx"
+  ]
+}

@@ -94,3 +94,4 @@ Interchange shapes only: how a record is structured for storage and exchange. A 
 ## License
 
 [Apache-2.0](LICENSE).
+| [_definitions/service-exchange.schema.json](https://schemas.ectropy.ai/_definitions/service-exchange.schema.json) | Exchange | 1.0.1 |
