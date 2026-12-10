@@ -114,6 +114,18 @@
       "schema": "pm/inspection.schema.json"
     },
     {
+      "example": "examples/pm/example.inspection.first-article.json",
+      "schema": "pm/inspection.schema.json"
+    },
+    {
+      "example": "examples/pm/example.inspection.bend-angle.json",
+      "schema": "pm/inspection.schema.json"
+    },
+    {
+      "example": "examples/pm/example.consequence.json",
+      "schema": "pm/consequence.schema.json"
+    },
+    {
       "example": "examples/_definitions/example.file-reference.json",
       "schema": "_definitions/file-reference.schema.json"
     },

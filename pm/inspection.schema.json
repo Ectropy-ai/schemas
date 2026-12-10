@@ -1,9 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "$id": "https://schemas.ectropy.ai/pm/inspection.schema.json",
   "title": "Inspection Schema",
-  "description": "Field inspection records that validate PM decisions and voxel completion. Supports regulatory inspections, quality checks, and safety audits.",
+  "description": "Field inspection records that validate PM decisions and voxel completion. Supports regulatory inspections, quality checks, and safety audits. From 3.1.0 a checklist measurement can state the measured value as a quantity keyed to the specification limit it is measured against and the job-order item it was measured on, and an inspection can be a first article.",
   "type": "object",
   "required": [
     "$id",
@@ -75,8 +75,10 @@
         "PLUMBING",
         "MECHANICAL",
         "FIRE",
-        "ACCESSIBILITY"
-      ]
+        "ACCESSIBILITY",
+        "FIRST_ARTICLE"
+      ],
+      "description": "The kind of inspection. FIRST_ARTICLE (added 3.1.0), after AS9102 and QIF 3.0's first-article use: the first unit of a job order inspected against every limit its specification limit record carries. A first article after a superseding order measures the limits whose target or bound changed in the release's change; which those are is read through the measured item's job order, the order it supersedes (its supersedes), the design release that order makes, and that release's change (changeRef). FIRST_ARTICLE keeps one meaning in both cases; there is no second value for it."
     },
     "inspectionStatus": {
       "type": "string",
@@ -90,6 +92,71 @@
         "CANCELLED",
         "RESCHEDULED"
       ]
+    },
+    "limitRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recordId",
+        "target"
+      ],
+      "description": "A limit in an Open Assemblies specification limit record: the record by its recordId, and the limit by its target. No version is stated: it is read through the measured item's job order and the design release that carries the limit record.",
+      "properties": {
+        "recordId": {
+          "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json",
+          "description": "The specification limit record's recordId."
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "occurrenceId"
+          ],
+          "description": "The limit's target as the limit record states it: an occurrence and either one of its parameters, by propertyUri, or one of its bends, by index and field; not both.",
+          "oneOf": [
+            {
+              "required": [
+                "propertyUri"
+              ]
+            },
+            {
+              "required": [
+                "bend"
+              ]
+            }
+          ],
+          "properties": {
+            "occurrenceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "propertyUri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "bend": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index",
+                "field"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The bend's position in the occurrence's bend list, 1 for the first."
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The bend field, as the limit record's target names it, such as angle or centerlineRadius."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "properties": {
@@ -289,14 +356,36 @@
             "type": "object",
             "properties": {
               "value": {
-                "type": "number"
+                "type": "number",
+                "description": "The measured value. Kept for 3.0.0 records; a 3.1.0 writer states quantity instead."
               },
               "unit": {
-                "type": "string"
+                "type": "string",
+                "description": "Deprecated from 3.1.0: a free-text unit. A 3.1.0 writer states quantity, whose uom is a UN/CEFACT Recommendation 20 code."
               },
               "tolerance": {
-                "type": "string"
+                "type": "string",
+                "description": "Deprecated from 3.1.0: a free-text tolerance restating the limit. A 3.1.0 writer states limitRef, and the limit is read from the specification limit record."
+              },
+              "quantity": {
+                "$ref": "https://schemas.ectropy.ai/_definitions/units.schema.json#/definitions/quantity",
+                "description": "The measured value and its unit, {value, uom}, the uom a UN/CEFACT Recommendation 20 code: the nominal's unit in the governed assembly record. Added 3.1.0."
+              },
+              "limitRef": {
+                "$ref": "#/definitions/limitRef",
+                "description": "The specification limit this value is measured against: the limit record and its target. Added 3.1.0."
+              },
+              "itemRef": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The job-order item the value was measured on, by its itemId. Required with limitRef: the limit record's version is read through it. Added 3.1.0."
               }
+            },
+            "description": "A measured value. From 3.1.0 a writer states quantity, limitRef and itemRef, and never a tolerance: the limit is read from the specification limit record limitRef names, and its version through the chain -- the item leads to its job order, the order to the design release it makes, and the release carries the limit record by SHA-256 -- never restated here. The limit record's cross-record rules apply: the measured unit is the nominal's unit. A measurement that names a limit names the item it was measured on.",
+            "dependencies": {
+              "limitRef": [
+                "itemRef"
+              ]
             }
           }
         }

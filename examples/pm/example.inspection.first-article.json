@@ -1,0 +1,59 @@
+{
+  "$id": "https://example.org/example-fabricator/inspection/INSP-2026-0101",
+  "$schema": "https://schemas.ectropy.ai/pm/inspection.schema.json",
+  "schemaVersion": "3.1.0",
+  "inspectionId": "INSP-2026-0101",
+  "title": "First article: trapeze hanger 001, rod cut lengths",
+  "description": "The first unit of the order, item 1, measured against every limit its specification limit record carries: the cut length of rods R1 and R2. Sample data for this example: the measured values are illustrative, not taken from a real part.",
+  "type": "FIRST_ARTICLE",
+  "status": "PASSED",
+  "voxelRef": "https://example.org/example-fabricator/voxel/VOX-L2-MECH-014",
+  "checklist": [
+    {
+      "item": "Rod R1 cut length",
+      "result": "pass",
+      "measurement": {
+        "quantity": {
+          "value": 427.6,
+          "uom": "MMT"
+        },
+        "limitRef": {
+          "recordId": "https://id.example.org/specification-limits/trapeze-hanger-001-limits",
+          "target": {
+            "occurrenceId": "R1",
+            "propertyUri": "https://identifier.buildingsmart.org/uri/etim/etim/10.1/prop/EF001438"
+          }
+        },
+        "itemRef": "item-0001"
+      }
+    },
+    {
+      "item": "Rod R2 cut length",
+      "result": "pass",
+      "measurement": {
+        "quantity": {
+          "value": 428.3,
+          "uom": "MMT"
+        },
+        "limitRef": {
+          "recordId": "https://id.example.org/specification-limits/trapeze-hanger-001-limits",
+          "target": {
+            "occurrenceId": "R2",
+            "propertyUri": "https://identifier.buildingsmart.org/uri/etim/etim/10.1/prop/EF001438"
+          }
+        },
+        "itemRef": "item-0001"
+      }
+    }
+  ],
+  "result": {
+    "overallResult": "passed",
+    "passedItems": 2,
+    "failedItems": 0,
+    "reinspectionRequired": false
+  },
+  "timestamps": {
+    "createdAt": "2026-12-09T09:00:00Z",
+    "completedAt": "2026-12-09T09:20:00Z"
+  }
+}

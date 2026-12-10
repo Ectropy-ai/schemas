@@ -1,0 +1,40 @@
+{
+  "$id": "https://example.org/example-fabricator/inspection/INSP-2026-0102",
+  "$schema": "https://schemas.ectropy.ai/pm/inspection.schema.json",
+  "schemaVersion": "3.1.0",
+  "inspectionId": "INSP-2026-0102",
+  "title": "Conduit offset: bend 1 angle",
+  "description": "A conduit offset's first bend measured against its angular limit, in degrees. Sample data for this example: the measured values are illustrative, not taken from a real part.",
+  "type": "QUALITY",
+  "status": "PASSED",
+  "voxelRef": "https://example.org/example-fabricator/voxel/VOX-L2-ELEC-003",
+  "checklist": [
+    {
+      "item": "Occurrence S1, bend 1 angle",
+      "result": "pass",
+      "measurement": {
+        "quantity": {
+          "value": 30.4,
+          "uom": "DD"
+        },
+        "limitRef": {
+          "recordId": "https://id.example.org/specification-limits/conduit-offset-emt-1in-limits",
+          "target": {
+            "occurrenceId": "S1",
+            "bend": {
+              "index": 1,
+              "field": "angle"
+            }
+          }
+        },
+        "itemRef": "item-0003"
+      }
+    }
+  ],
+  "result": {
+    "overallResult": "passed",
+    "passedItems": 1,
+    "failedItems": 0,
+    "reinspectionRequired": false
+  }
+}
