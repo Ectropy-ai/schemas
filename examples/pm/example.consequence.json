@@ -1,0 +1,46 @@
+{
+  "$id": "https://example.org/example-contractor/pm-consequence/CONSQ-2026-0007",
+  "$schema": "https://schemas.ectropy.ai/pm/consequence.schema.json",
+  "schemaVersion": "4.0.0",
+  "consequenceId": "CONSQ-2026-0007",
+  "title": "Level 7 sleeve layout clashes with the duct riser",
+  "description": "The duct riser at grid C-4 conflicts with the plumbing sleeves set before the decision to resequence Level 7. Moving the sleeves costs a day of the plumbing crew; resequencing the riser saves a crane lift.",
+  "cause": "COORDINATION_CONFLICT",
+  "severity": "MEDIUM",
+  "effects": {
+    "cost": {
+      "direction": "adverse",
+      "amount": {
+        "amount": "4180.00",
+        "currency": "USD"
+      },
+      "isConfirmed": false,
+      "costType": "direct"
+    },
+    "time": {
+      "direction": "adverse",
+      "duration": "PT8H",
+      "criticalPathImpact": false
+    },
+    "quality": {
+      "direction": "favourable",
+      "firstPassYield": 0.02
+    },
+    "environment": {
+      "direction": "favourable",
+      "emissions": {
+        "value": 0.31,
+        "uom": "TNE",
+        "gas": "CO2e",
+        "gwpBasis": "IPCC-AR6-GWP100"
+      }
+    },
+    "safety": {
+      "riskLevel": "low"
+    }
+  },
+  "sourceDecision": "https://example.org/example-contractor/pm-decision/DEC-2026-0042",
+  "relatedDecisions": [
+    "https://example.org/example-contractor/pm-decision/DEC-2026-0051"
+  ]
+}

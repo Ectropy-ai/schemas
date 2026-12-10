@@ -1,19 +1,19 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "$id": "https://schemas.ectropy.ai/pm/consequence.schema.json",
   "title": "Consequence Schema",
-  "description": "Tracks downstream effects of PM decisions including schedule delays, cost increases, safety risks, and other impacts. Enables impact analysis and audit trails.",
+  "description": "What a project decision leads to: its cause, apart from its effects, and each effect in canonical units with its direction, so a gain is recorded as plainly as a loss. The decision it follows is sourceDecision; the decisions that respond to it are relatedDecisions, and its status is read from those decisions rather than stored here. Read as service-factor impacts, an adverse effect is a negative impact and a favourable one a positive impact: the cost effect to cost, the time effect to schedule, the quality effect to quality.",
   "type": "object",
   "required": [
     "$id",
     "$schema",
     "schemaVersion",
     "consequenceId",
-    "category",
+    "cause",
     "severity",
     "sourceDecision",
-    "status"
+    "effects"
   ],
   "definitions": {
     "graphMetadata": {
@@ -66,25 +66,18 @@
         }
       }
     },
-    "consequenceCategory": {
+    "cause": {
       "type": "string",
+      "description": "Why the consequence arose. One cause per consequence. COORDINATION_CONFLICT, TOLERANCE_VARIANCE, MATERIAL_MISMATCH, ACCESS_ISSUE, RESOURCE_CONFLICT and REGULATORY_ISSUE are the causes the earlier versions listed among their categories; not-measurable-at-gate and out-of-tolerance are the rework causes a DesConOps gate record names, with the same spelling and meaning.",
       "enum": [
-        "SCHEDULE_DELAY",
-        "COST_INCREASE",
-        "SAFETY_RISK",
-        "QUALITY_IMPACT",
-        "SCOPE_CHANGE",
-        "REWORK_REQUIRED",
-        "RESOURCE_CONFLICT",
-        "PERMIT_REQUIRED",
-        "DESIGN_CHANGE",
-        "WARRANTY_IMPACT",
-        "REGULATORY_ISSUE",
-        "ENVIRONMENTAL_IMPACT",
         "COORDINATION_CONFLICT",
         "TOLERANCE_VARIANCE",
         "MATERIAL_MISMATCH",
-        "ACCESS_ISSUE"
+        "ACCESS_ISSUE",
+        "RESOURCE_CONFLICT",
+        "REGULATORY_ISSUE",
+        "not-measurable-at-gate",
+        "out-of-tolerance"
       ]
     },
     "consequenceSeverity": {
@@ -96,17 +89,166 @@
         "CRITICAL"
       ]
     },
-    "consequenceStatus": {
+    "direction": {
       "type": "string",
+      "description": "Which way an effect moves the project: adverse is a loss (a cost added, time lost, quality lowered, emissions added), favourable a gain (a saving, time recovered, quality raised, emissions avoided).",
       "enum": [
-        "IDENTIFIED",
-        "ASSESSED",
-        "MITIGATING",
-        "MITIGATED",
-        "ACCEPTED",
-        "CLOSED",
-        "ESCALATED"
+        "adverse",
+        "favourable"
       ]
+    },
+    "effects": {
+      "type": "object",
+      "description": "The effects present. Each is the size of the change with its direction; an effect not present is absent, not zero.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "cost": {
+          "type": "object",
+          "description": "The change in cost.",
+          "additionalProperties": false,
+          "required": [
+            "direction",
+            "amount"
+          ],
+          "properties": {
+            "direction": {
+              "$ref": "#/definitions/direction"
+            },
+            "amount": {
+              "allOf": [
+                {
+                  "$ref": "https://schemas.ectropy.ai/_definitions/units.schema.json#/definitions/money"
+                },
+                {
+                  "properties": {
+                    "amount": {
+                      "not": {
+                        "pattern": "^-"
+                      }
+                    }
+                  }
+                }
+              ],
+              "description": "The size of the change, in one ISO 4217 currency, never negative: direction carries the sign. There is no default currency."
+            },
+            "isConfirmed": {
+              "type": "boolean",
+              "description": "Whether cost is confirmed or estimated"
+            },
+            "costType": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "indirect",
+                "contingency",
+                "insurance"
+              ]
+            }
+          }
+        },
+        "time": {
+          "type": "object",
+          "description": "The change in time.",
+          "additionalProperties": false,
+          "required": [
+            "direction",
+            "duration"
+          ],
+          "properties": {
+            "direction": {
+              "$ref": "#/definitions/direction"
+            },
+            "duration": {
+              "allOf": [
+                {
+                  "$ref": "https://schemas.ectropy.ai/_definitions/units.schema.json#/definitions/duration"
+                },
+                {
+                  "pattern": "^PT[0-9]+H$"
+                }
+              ],
+              "description": "The size of the change, reported in whole hours (PT36H)."
+            },
+            "affectedMilestones": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json"
+              }
+            },
+            "criticalPathImpact": {
+              "type": "boolean"
+            }
+          }
+        },
+        "quality": {
+          "type": "object",
+          "description": "The change in quality, as the change in first-pass yield: the fraction of work accepted at its first inspection.",
+          "additionalProperties": false,
+          "required": [
+            "direction",
+            "firstPassYield"
+          ],
+          "properties": {
+            "direction": {
+              "$ref": "#/definitions/direction"
+            },
+            "firstPassYield": {
+              "$ref": "https://schemas.ectropy.ai/_definitions/units.schema.json#/definitions/fraction",
+              "description": "The size of the change in first-pass yield."
+            }
+          }
+        },
+        "environment": {
+          "type": "object",
+          "description": "The change in greenhouse-gas emissions.",
+          "additionalProperties": false,
+          "required": [
+            "direction",
+            "emissions"
+          ],
+          "properties": {
+            "direction": {
+              "$ref": "#/definitions/direction"
+            },
+            "emissions": {
+              "allOf": [
+                {
+                  "$ref": "https://schemas.ectropy.ai/_definitions/units.schema.json#/definitions/ghgMass"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ],
+              "description": "The size of the change, never negative: direction carries the sign."
+            }
+          }
+        },
+        "safety": {
+          "type": "object",
+          "description": "The safety risk the consequence carries.",
+          "additionalProperties": false,
+          "required": [
+            "riskLevel"
+          ],
+          "properties": {
+            "riskLevel": {
+              "type": "string",
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            }
+          }
+        }
+      }
     }
   },
   "properties": {
@@ -154,35 +296,26 @@
       "maxLength": 5000,
       "description": "Detailed description of the consequence"
     },
-    "category": {
-      "$ref": "#/definitions/consequenceCategory",
-      "description": "Primary impact category"
-    },
-    "additionalCategories": {
-      "type": "array",
-      "items": {
-        "$ref": "#/definitions/consequenceCategory"
-      },
-      "description": "Secondary impact categories"
+    "cause": {
+      "$ref": "#/definitions/cause"
     },
     "severity": {
       "$ref": "#/definitions/consequenceSeverity",
       "description": "Impact severity level"
     },
-    "status": {
-      "$ref": "#/definitions/consequenceStatus",
-      "description": "Current status of consequence handling"
+    "effects": {
+      "$ref": "#/definitions/effects"
     },
     "sourceDecision": {
       "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json",
-      "description": "Id of the PM decision that triggered this consequence"
+      "description": "Id of the decision this consequence follows."
     },
     "relatedDecisions": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json"
       },
-      "description": "Other decisions related to this consequence"
+      "description": "Ids of the decisions that respond to this consequence: a scope change, a design change, rework, a permit. Its status is read from them."
     },
     "affectedVoxels": {
       "type": "array",
@@ -190,142 +323,6 @@
         "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json"
       },
       "description": "Voxels impacted by this consequence"
-    },
-    "budgetImpact": {
-      "type": "object",
-      "properties": {
-        "amount": {
-          "type": "number",
-          "description": "Cost impact in currency units"
-        },
-        "currency": {
-          "type": "string",
-          "default": "USD"
-        },
-        "isConfirmed": {
-          "type": "boolean",
-          "description": "Whether cost is confirmed or estimated"
-        },
-        "costType": {
-          "type": "string",
-          "enum": [
-            "direct",
-            "indirect",
-            "contingency",
-            "insurance"
-          ]
-        },
-        "fundingSource": {
-          "type": "string"
-        }
-      }
-    },
-    "scheduleImpact": {
-      "type": "object",
-      "properties": {
-        "delayDays": {
-          "type": "integer",
-          "description": "Days of schedule impact"
-        },
-        "affectedMilestones": {
-          "type": "array",
-          "items": {
-            "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json"
-          }
-        },
-        "criticalPathImpact": {
-          "type": "boolean"
-        },
-        "recoveryPossible": {
-          "type": "boolean"
-        },
-        "recoveryPlan": {
-          "type": "string"
-        }
-      }
-    },
-    "safetyImpact": {
-      "type": "object",
-      "properties": {
-        "riskLevel": {
-          "type": "string",
-          "enum": [
-            "none",
-            "low",
-            "medium",
-            "high",
-            "critical"
-          ]
-        },
-        "description": {
-          "type": "string"
-        },
-        "mitigationRequired": {
-          "type": "boolean"
-        },
-        "incidentReport": {
-          "type": "string"
-        }
-      }
-    },
-    "qualityImpact": {
-      "type": "object",
-      "properties": {
-        "affectedSpecifications": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "reworkRequired": {
-          "type": "boolean"
-        },
-        "acceptanceCriteria": {
-          "type": "string"
-        }
-      }
-    },
-    "mitigationPlan": {
-      "type": "object",
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "action": {
-                "type": "string"
-              },
-              "assignee": {
-                "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json"
-              },
-              "dueDate": {
-                "type": "string",
-                "format": "date"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "pending",
-                  "in-progress",
-                  "complete",
-                  "cancelled"
-                ]
-              }
-            }
-          }
-        },
-        "estimatedCost": {
-          "type": "number"
-        },
-        "estimatedDuration": {
-          "type": "integer",
-          "description": "Days to mitigate"
-        }
-      }
     },
     "owner": {
       "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json",
@@ -337,35 +334,6 @@
         "$ref": "https://schemas.ectropy.ai/_definitions/record-id.schema.json"
       },
       "description": "People who need to review/approve handling"
-    },
-    "timestamps": {
-      "type": "object",
-      "properties": {
-        "identifiedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "assessedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "mitigatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "closedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      }
     },
     "graphMetadata": {
       "$ref": "#/definitions/graphMetadata"
