@@ -9,14 +9,25 @@ const KEPT = CROSSWALK.fields.filter((f) => f.disposition === 'kept').map((f) =>
 const HOURS_PER_DAY = 86400 / 3600; // units catalog: DAY and HUR in seconds
 
 export function toV4(old) {
-  const out = {};
-  for (const k of KEPT) if (k in old) out[k] = old[k];
-  out.schemaVersion = '4.0.0';
-
   const causes = [...new Set([old.category, ...(old.additionalCategories || [])].filter((c) => CAUSES.has(c)))];
   if (causes.length === 0) throw new Error(`${old.consequenceId}: no cause among its categories; state its cause to convert it`);
   if (causes.length > 1) throw new Error(`${old.consequenceId}: two causes (${causes.join(', ')}); one cause per consequence`);
-  out.cause = causes[0];
+  return withCause(old, causes[0], '4.0.0');
+}
+
+// 4.1.0: the cause is the one the consequence's source decision states, in the 4.1.0 list; a record
+// whose source decision states none is refused, never given one.
+export function toV41(old, statedCause, causes41) {
+  if (!statedCause) throw new Error(`${old.consequenceId}: its source decision states no cause; state it to convert it`);
+  if (!causes41.includes(statedCause)) throw new Error(`${old.consequenceId}: ${statedCause} is not a 4.1.0 cause`);
+  return withCause(old, statedCause, '4.1.0');
+}
+
+function withCause(old, cause, schemaVersion) {
+  const out = {};
+  for (const k of KEPT) if (k in old) out[k] = old[k];
+  out.schemaVersion = schemaVersion;
+  out.cause = cause;
 
   const effects = {};
   const b = old.budgetImpact || {};
