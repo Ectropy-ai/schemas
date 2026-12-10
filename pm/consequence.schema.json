@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "$id": "https://schemas.ectropy.ai/pm/consequence.schema.json",
   "title": "Consequence Schema",
   "description": "What a project decision leads to: its cause, apart from its effects, and each effect in canonical units with its direction, so a gain is recorded as plainly as a loss. The decision it follows is sourceDecision; the decisions that respond to it are relatedDecisions, and its status is read from those decisions rather than stored here. Read as service-factor impacts, an adverse effect is a negative impact and a favourable one a positive impact: the cost effect to cost, the time effect to schedule, the quality effect to quality.",
@@ -68,7 +68,7 @@
     },
     "cause": {
       "type": "string",
-      "description": "Why the consequence arose. One cause per consequence. COORDINATION_CONFLICT, TOLERANCE_VARIANCE, MATERIAL_MISMATCH, ACCESS_ISSUE, RESOURCE_CONFLICT and REGULATORY_ISSUE are the causes the earlier versions listed among their categories; not-measurable-at-gate and out-of-tolerance are the rework causes a DesConOps gate record names, with the same spelling and meaning.",
+      "description": "Why the consequence arose. One cause per consequence. COORDINATION_CONFLICT, TOLERANCE_VARIANCE, MATERIAL_MISMATCH, ACCESS_ISSUE, RESOURCE_CONFLICT and REGULATORY_ISSUE are the causes the earlier versions listed among their categories; not-measurable-at-gate and out-of-tolerance are the rework causes a DesConOps gate record names, with the same spelling and meaning. From 4.1.0 the list also names the causes the standard construction contract forms give for a change to price or time, each checked against public owners' change-order reason codes (migrations/consequence-cause-crosswalk.json): OWNER_DIRECTED_CHANGE, the owner or its representative instructs a change to the work (an addition, omission, revision, resequencing or acceleration); DIFFERING_SITE_CONDITION, subsurface or otherwise concealed physical conditions that differ materially from the contract documents, or unknown conditions of an unusual nature; DESIGN_ERROR_OR_OMISSION, the contract documents are wrong, conflicting or incomplete, so the work changes to correct them; OWNER_DELAY, the owner, or others it is responsible for, does not give access, information, decisions, materials or work by the time the contract states; ADVERSE_WEATHER, weather beyond what the contract states the contractor carries; EXCEPTIONAL_EVENT, an event neither party could prevent or reasonably foresee; VALUE_ENGINEERING, a change the contractor proposes and the owner accepts, to lower cost or improve value; QUANTITY_VARIANCE, a measured quantity differs from the quantity the contract states, without an instruction to change the work. Who may authorize a change is stated in the project's contract, not in a consequence.",
       "enum": [
         "COORDINATION_CONFLICT",
         "TOLERANCE_VARIANCE",
@@ -77,7 +77,15 @@
         "RESOURCE_CONFLICT",
         "REGULATORY_ISSUE",
         "not-measurable-at-gate",
-        "out-of-tolerance"
+        "out-of-tolerance",
+        "OWNER_DIRECTED_CHANGE",
+        "DIFFERING_SITE_CONDITION",
+        "DESIGN_ERROR_OR_OMISSION",
+        "OWNER_DELAY",
+        "ADVERSE_WEATHER",
+        "EXCEPTIONAL_EVENT",
+        "VALUE_ENGINEERING",
+        "QUANTITY_VARIANCE"
       ]
     },
     "consequenceSeverity": {
