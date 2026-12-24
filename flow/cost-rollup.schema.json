@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.ectropy.ai/flow/cost-rollup.schema.json",
   "title": "Cost Rollup",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "An estimated cost as a tree a reader can walk: a project, its groups, voxels and elements, each element's assemblies, their zones and layers, and the price each layer was costed at. Every node states its own cost, where its price came from, the stage its prices are at and how much of what lies beneath it is priced.",
   "type": "object",
   "additionalProperties": false,
@@ -74,9 +74,10 @@
         "no-product",
         "unit-mismatch",
         "currency-mismatch",
-        "no-quantity"
+        "no-quantity",
+        "stage-not-stated"
       ],
-      "description": "Why a node has no cost: no price for its product, no product named, a price per a unit that cannot be stated in the node's unit, a price in another currency than the rollup's, or no quantity."
+      "description": "Why a node has no cost: no price for its product, no product named, a price per a unit that cannot be stated in the node's unit, a price in another currency than the rollup's, no quantity, or a price that states no stage."
     },
     "coverage": {
       "type": "object",
